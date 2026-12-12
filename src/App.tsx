@@ -7,6 +7,7 @@ import { BackgroundAnimation } from './components/BackgroundAnimation/Background
 import { Navbar } from './components/Navbar/Navbar';
 import { HeroSection } from './components/HeroSection/HeroSection';
 import { ProjectsSection } from './components/ProjectsSection/ProjectsSection';
+import { CertificatesSection } from './components/CertificatesSection/CertificatesSection'; // <- Importe aqui
 import { AboutSection } from './components/AboutSection/AboutSection';
 import { Footer } from './components/Footer/Footer';
 
@@ -28,6 +29,7 @@ export const App: React.FC = () => {
         <main>
           <HeroSection />
           <ProjectsSection />
+          <CertificatesSection /> {/* <- Seção inserida com fluidez */}
           <AboutSection />
         </main>
         <Footer />

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Award,
   Check,
   FolderPlus,
   Home,
@@ -16,6 +17,7 @@ import enJson from '../../i18n/en.json';
 import esJson from '../../i18n/es.json';
 import { PROJECTS_DATA } from '../../data/projects';
 import { STACKS_DATA, type StackItem } from '../../data/stacks';
+import { CERTIFICATES_DATA } from '../../data/certificates';
 import {
   CheckboxLabel,
   CloseButton,
@@ -60,7 +62,7 @@ import {
   ToastMessage,
 } from './DevCms.styles';
 
-type SectorType = 'project' | 'home' | 'projectsTitle' | 'about';
+type SectorType = 'project' | 'certificates' | 'home' | 'projectsTitle' | 'about';
 type LangKey = 'pt' | 'en' | 'es';
 
 const CUSTOM_STACKS_STORAGE_KEY = '@ivaneudo-portfolio:dev-cms-stacks';
@@ -109,15 +111,13 @@ export const DevCms: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Estado do setor de Projeto
+  // Estado do setor de Projetos
   const [selectedExistingId, setSelectedExistingId] = useState<string>('__new__');
   const [projectId, setProjectId] = useState('');
   const [idManuallyEdited, setIdManuallyEdited] = useState(false);
   const [projectTitle, setProjectTitle] = useState('');
   const [imagePath, setImagePath] = useState('');
-  const [imageUpload, setImageUpload] = useState<{ filename: string; dataUrl: string } | null>(
-    null
-  );
+  const [imageUpload, setImageUpload] = useState<{ filename: string; dataUrl: string } | null>(null);
   const [liveUrl, setLiveUrl] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
   const [selectedStacks, setSelectedStacks] = useState<StackItem[]>([]);
@@ -132,6 +132,22 @@ export const DevCms: React.FC = () => {
   });
   const [insertAtTop, setInsertAtTop] = useState(true);
   const [projTranslations, setProjTranslations] = useState({
+    pt: { alt: '', summary: '' },
+    en: { alt: '', summary: '' },
+    es: { alt: '', summary: '' },
+  });
+
+  // Estado do setor de Certificados
+  const [certSelectedId, setCertSelectedId] = useState<string>('__new__');
+  const [certId, setCertId] = useState('');
+  const [certTitle, setCertTitle] = useState('');
+  const [certIssuer, setCertIssuer] = useState('');
+  const [certHours, setCertHours] = useState('');
+  const [certDate, setCertDate] = useState('');
+  const [certImagePath, setCertImagePath] = useState('');
+  const [certImageUpload, setCertImageUpload] = useState<{ filename: string; dataUrl: string } | null>(null);
+  const [certCredentialUrl, setCertCredentialUrl] = useState('');
+  const [certTranslations, setCertTranslations] = useState({
     pt: { alt: '', summary: '' },
     en: { alt: '', summary: '' },
     es: { alt: '', summary: '' },
@@ -181,6 +197,7 @@ export const DevCms: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
+  // Handlers de Projetos
   const resetProjectForm = () => {
     setSelectedExistingId('__new__');
     setConfirmDelete(false);
@@ -221,10 +238,15 @@ export const DevCms: React.FC = () => {
     setLiveUrl(found.liveUrl || '');
     setGithubUrl(found.githubUrl || '');
     setSelectedStacks(found.stacks ?? []);
+
+    const ptProj = (textsState.pt.projects as Record<string, any>)?.[found.id];
+    const enProj = (textsState.en.projects as Record<string, any>)?.[found.id];
+    const esProj = (textsState.es.projects as Record<string, any>)?.[found.id];
+
     setProjTranslations({
-      pt: { ...(textsState.pt.projects?.[found.id] ?? { alt: '', summary: '' }) },
-      en: { ...(textsState.en.projects?.[found.id] ?? { alt: '', summary: '' }) },
-      es: { ...(textsState.es.projects?.[found.id] ?? { alt: '', summary: '' }) },
+      pt: { alt: ptProj?.alt || '', summary: ptProj?.summary || '' },
+      en: { alt: enProj?.alt || '', summary: enProj?.summary || '' },
+      es: { alt: esProj?.alt || '', summary: esProj?.summary || '' },
     });
   };
 
@@ -369,6 +391,147 @@ export const DevCms: React.FC = () => {
     }
   };
 
+  // Handlers de Certificados
+  const resetCertForm = () => {
+    setCertSelectedId('__new__');
+    setConfirmDelete(false);
+    setCertId('');
+    setCertTitle('');
+    setCertIssuer('');
+    setCertHours('');
+    setCertDate('');
+    setCertImagePath('');
+    setCertImageUpload(null);
+    setCertCredentialUrl('');
+    setCertTranslations({
+      pt: { alt: '', summary: '' },
+      en: { alt: '', summary: '' },
+      es: { alt: '', summary: '' },
+    });
+  };
+
+  const handleSelectCertTarget = (targetId: string) => {
+    setErrorMessage(null);
+    setConfirmDelete(false);
+
+    if (targetId === '__new__') {
+      resetCertForm();
+      return;
+    }
+
+    const found = CERTIFICATES_DATA.find((c) => c.id === targetId);
+    if (!found) return;
+
+    setCertSelectedId(targetId);
+    setCertId(found.id);
+    setCertTitle(found.title);
+    setCertIssuer(found.issuer);
+    setCertHours(found.hours || '');
+    setCertDate(found.issueDate || '');
+    setCertImagePath(found.image || '');
+    setCertImageUpload(null);
+    setCertCredentialUrl(found.credentialUrl || '');
+
+    const ptCert = (textsState.pt.certificates as Record<string, any>)?.[found.id];
+    const enCert = (textsState.en.certificates as Record<string, any>)?.[found.id];
+    const esCert = (textsState.es.certificates as Record<string, any>)?.[found.id];
+
+    setCertTranslations({
+      pt: { alt: ptCert?.alt || '', summary: ptCert?.summary || '' },
+      en: { alt: enCert?.alt || '', summary: enCert?.summary || '' },
+      es: { alt: esCert?.alt || '', summary: esCert?.summary || '' },
+    });
+  };
+
+  const handleCertImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCertImageUpload({ filename: file.name, dataUrl: reader.result });
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveCertificate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!certId.trim() || !certTitle.trim() || !certIssuer.trim()) {
+      setErrorMessage('Preencha o ID, Título e a Instituição do certificado.');
+      return;
+    }
+
+    const langs: LangKey[] = ['pt', 'en', 'es'];
+    for (const lang of langs) {
+      if (!certTranslations[lang].alt.trim() || !certTranslations[lang].summary.trim()) {
+        setErrorMessage(`Preencha "alt" e "descrição" do certificado em ${lang.toUpperCase()}.`);
+        return;
+      }
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch('/__dev-cms/certificate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: certId,
+          title: certTitle,
+          issuer: certIssuer,
+          hours: certHours,
+          issueDate: certDate,
+          imagePath:
+            certImagePath ||
+            `/images/certificates/${certImageUpload?.filename || `${certId}.png`}`,
+          imageUpload: certImageUpload ?? undefined,
+          credentialUrl: certCredentialUrl,
+          translations: certTranslations,
+        }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Erro ao salvar certificado.');
+
+      resetCertForm();
+      setIsOpen(false);
+      setToastMessage('Certificado salvo com sucesso!');
+    } catch (err) {
+      setErrorMessage(String(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteCertificate = async () => {
+    if (certSelectedId === '__new__') return;
+    setErrorMessage(null);
+    setSaving(true);
+
+    try {
+      const response = await fetch('/__dev-cms/delete-certificate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: certSelectedId }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Erro ao excluir certificado.');
+
+      resetCertForm();
+      setIsOpen(false);
+      setToastMessage('Certificado excluído com sucesso!');
+    } catch (err) {
+      setErrorMessage(String(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Handlers de Textos Gerais
   const handleSaveTexts = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -433,6 +596,7 @@ export const DevCms: React.FC = () => {
   };
 
   const previewUrl = imageUpload?.dataUrl || imagePath;
+  const certPreviewUrl = certImageUpload?.dataUrl || certImagePath;
 
   return (
     <>
@@ -492,6 +656,19 @@ export const DevCms: React.FC = () => {
 
               <SectorTabButton
                 type="button"
+                active={sector === 'certificates'}
+                onClick={() => {
+                  setSector('certificates');
+                  setErrorMessage(null);
+                  setConfirmDelete(false);
+                }}
+              >
+                <Award size={15} />
+                Certificados (Novo / Editar)
+              </SectorTabButton>
+
+              <SectorTabButton
+                type="button"
                 active={sector === 'home'}
                 onClick={() => {
                   setSector('home');
@@ -530,7 +707,8 @@ export const DevCms: React.FC = () => {
               </SectorTabButton>
             </SectorTabsBar>
 
-            {sector === 'project' ? (
+            {/* ABA DE PROJETOS */}
+            {sector === 'project' && (
               <ModalBody onSubmit={handleSaveProject}>
                 <FieldGroupGrid>
                   <FieldWrapper>
@@ -756,7 +934,195 @@ export const DevCms: React.FC = () => {
                   </ModalFooterRight>
                 </ModalFooter>
               </ModalBody>
-            ) : (
+            )}
+
+            {/* ABA DE CERTIFICADOS */}
+            {sector === 'certificates' && (
+              <ModalBody onSubmit={handleSaveCertificate}>
+                <FieldGroupGrid>
+                  <FieldWrapper>
+                    <Label>Modo</Label>
+                    <Select
+                      value={certSelectedId}
+                      onChange={(e) => handleSelectCertTarget(e.target.value)}
+                    >
+                      <option value="__new__">+ Cadastrar Novo Certificado</option>
+                      {CERTIFICATES_DATA.map((cert) => (
+                        <option key={cert.id} value={cert.id}>
+                          Editar: {cert.title} ({cert.id})
+                        </option>
+                      ))}
+                    </Select>
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>ID / Chave JSON (camelCase) *</Label>
+                    <Input
+                      value={certId}
+                      disabled={certSelectedId !== '__new__'}
+                      onChange={(e) => setCertId(e.target.value)}
+                      placeholder="ex: imersaoLinux"
+                      required
+                    />
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>Título do Certificado *</Label>
+                    <Input
+                      value={certTitle}
+                      onChange={(e) => {
+                        setCertTitle(e.target.value);
+                        if (certSelectedId === '__new__') setCertId(toCamelCaseId(e.target.value));
+                      }}
+                      placeholder="ex: Imersão Linux"
+                      required
+                    />
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>Instituição Emissora *</Label>
+                    <Input
+                      value={certIssuer}
+                      onChange={(e) => setCertIssuer(e.target.value)}
+                      placeholder="ex: Faculdade INBEC"
+                      required
+                    />
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>Carga Horária (opcional)</Label>
+                    <Input
+                      value={certHours}
+                      onChange={(e) => setCertHours(e.target.value)}
+                      placeholder="ex: 40h"
+                    />
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>Ano / Data de Emissão (opcional)</Label>
+                    <Input
+                      value={certDate}
+                      onChange={(e) => setCertDate(e.target.value)}
+                      placeholder="ex: 2024"
+                    />
+                  </FieldWrapper>
+
+                  <FieldWrapper>
+                    <Label>Link da Credencial / PDF público (opcional)</Label>
+                    <Input
+                      value={certCredentialUrl}
+                      onChange={(e) => setCertCredentialUrl(e.target.value)}
+                      placeholder="https://..."
+                    />
+                  </FieldWrapper>
+                </FieldGroupGrid>
+
+                <FieldWrapper>
+                  <Label>Foto do Certificado (PNG/JPG salva em public/images/certificates/)</Label>
+                  <ImageUploadBox>
+                    <FileInputLabel>
+                      <Upload size={16} />
+                      {certImageUpload ? certImageUpload.filename : 'Selecionar imagem do computador'}
+                      <HiddenFileInput
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCertImageChange}
+                      />
+                    </FileInputLabel>
+                    {certPreviewUrl && <PreviewThumb src={certPreviewUrl} alt="Preview" />}
+                  </ImageUploadBox>
+                </FieldWrapper>
+
+                <FieldWrapper>
+                  <Label>Traduções e Descrição do Modal *</Label>
+                  <LangGrid>
+                    {(['pt', 'en', 'es'] as LangKey[]).map((lang) => (
+                      <LangCard key={lang}>
+                        <LangCardHeader>
+                          {lang === 'pt' ? '🇧🇷 Português' : lang === 'en' ? '🇺🇸 English' : '🇪🇸 Español'}
+                        </LangCardHeader>
+                        <FieldWrapper>
+                          <Label>Texto alternativo da foto (alt) *</Label>
+                          <Input
+                            value={certTranslations[lang].alt}
+                            onChange={(e) =>
+                              setCertTranslations((prev) => ({
+                                ...prev,
+                                [lang]: { ...prev[lang], alt: e.target.value },
+                              }))
+                            }
+                            required
+                          />
+                        </FieldWrapper>
+                        <FieldWrapper>
+                          <Label>Descrição completa *</Label>
+                          <Textarea
+                            value={certTranslations[lang].summary}
+                            onChange={(e) =>
+                              setCertTranslations((prev) => ({
+                                ...prev,
+                                [lang]: { ...prev[lang], summary: e.target.value },
+                              }))
+                            }
+                            required
+                          />
+                        </FieldWrapper>
+                      </LangCard>
+                    ))}
+                  </LangGrid>
+                </FieldWrapper>
+
+                {confirmDelete && certSelectedId !== '__new__' && (
+                  <DeleteConfirmBox>
+                    <DeleteConfirmText>
+                      Tem certeza que deseja excluir o certificado <strong>{certTitle}</strong>?
+                    </DeleteConfirmText>
+                    <DeleteConfirmActions>
+                      <DangerSolidButton
+                        type="button"
+                        disabled={saving}
+                        onClick={handleDeleteCertificate}
+                      >
+                        <Trash2 size={15} />
+                        {saving ? 'Excluindo...' : 'Confirmar Exclusão'}
+                      </DangerSolidButton>
+                      <SecondaryButton
+                        type="button"
+                        disabled={saving}
+                        onClick={() => setConfirmDelete(false)}
+                      >
+                        Cancelar
+                      </SecondaryButton>
+                    </DeleteConfirmActions>
+                  </DeleteConfirmBox>
+                )}
+
+                {errorMessage && <ErrorBanner>{errorMessage}</ErrorBanner>}
+
+                <ModalFooter>
+                  {certSelectedId !== '__new__' && !confirmDelete && (
+                    <DangerOutlineButton
+                      type="button"
+                      disabled={saving}
+                      onClick={() => setConfirmDelete(true)}
+                    >
+                      <Trash2 size={16} />
+                      Excluir Certificado
+                    </DangerOutlineButton>
+                  )}
+
+                  <ModalFooterRight>
+                    <PrimarySubmitButton type="submit" disabled={saving}>
+                      <Save size={16} />
+                      {saving ? 'Salvando...' : 'Salvar Certificado'}
+                    </PrimarySubmitButton>
+                  </ModalFooterRight>
+                </ModalFooter>
+              </ModalBody>
+            )}
+
+            {/* ABAS DE TEXTOS GERAIS (Home, Projetos, Sobre Mim) */}
+            {(sector === 'home' || sector === 'projectsTitle' || sector === 'about') && (
               <ModalBody onSubmit={handleSaveTexts}>
                 {sector === 'home' && (
                   <LangGrid>
@@ -947,7 +1313,9 @@ export const DevCms: React.FC = () => {
                           (key) => (
                             <FieldWrapper key={key}>
                               <Label>
-                                {key.startsWith('hl') ? `Destaque Vermelho (${key})` : `Texto (${key})`}
+                                {key.startsWith('hl')
+                                  ? `Destaque Vermelho (${key})`
+                                  : `Texto (${key})`}
                               </Label>
                               <Input
                                 value={textsState[activeAboutLang].about.block1[key]}
@@ -966,7 +1334,9 @@ export const DevCms: React.FC = () => {
                           (key) => (
                             <FieldWrapper key={key}>
                               <Label>
-                                {key.startsWith('hl') ? `Destaque Vermelho (${key})` : `Texto (${key})`}
+                                {key.startsWith('hl')
+                                  ? `Destaque Vermelho (${key})`
+                                  : `Texto (${key})`}
                               </Label>
                               <Input
                                 value={textsState[activeAboutLang].about.block2[key]}
