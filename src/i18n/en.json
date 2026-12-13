@@ -2,6 +2,7 @@
   "nav": {
     "home": "Home",
     "projects": "Projects",
+    "certificates": "Certificates",
     "about": "About me"
   },
   "home": {
@@ -35,6 +36,19 @@
     "arch": {
       "alt": "Hyprland Interface",
       "summary": "Repository developed to help new users in the Arch world achieve a simple, beautiful, and functional system. The repository is also a way to recover the system in case of incidents."
+    }
+  },
+  "certificates": {
+    "title": "Certificates",
+    "viewDetails": "Click to view details",
+    "modalIssuer": "Institution:",
+    "modalHours": "Workload:",
+    "modalDate": "Issued in:",
+    "modalLink": "View credential",
+    "closeModal": "Close modal",
+    "imersaoLinux": {
+      "alt": "Linux Immersion certificate",
+      "summary": "University extension course awarded through a college scholarship. The course explored Linux server administration, OS architecture, advanced Bash scripting, automation workflows, and core system security."
     }
   },
   "about": {

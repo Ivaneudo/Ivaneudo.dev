@@ -2,6 +2,7 @@
   "nav": {
     "home": "Início",
     "projects": "Projetos",
+    "certificates": "Certificados",
     "about": "Sobre mim"
   },
   "home": {
@@ -35,6 +36,19 @@
     "arch": {
       "alt": "Interface do Hyprland",
       "summary": "Repositório desenvolvido para auxiliar novos usuários do mundo Arch a conseguir um sistema simples, bonito e funcional. O repositório também é um meio de conseguir recuperar o sistema em casos de incidentes."
+    }
+  },
+  "certificates": {
+    "title": "Certificações",
+    "viewDetails": "Clique para ver detalhes",
+    "modalIssuer": "Instituição:",
+    "modalHours": "Carga horária:",
+    "modalDate": "Ano de emissão:",
+    "modalLink": "Ver credencial original",
+    "closeModal": "Fechar modal",
+    "imersaoLinux": {
+      "alt": "Certificado do curso de extensão Imersão Linux",
+      "summary": "Curso de extensão conquistado via bolsa de estudos acadêmica na faculdade. O curso aprofundou práticas reais de administração de servidores Linux, arquitetura de sistemas operacionais, comandos Bash avançados, automação de tarefas e segurança básica."
     }
   },
   "about": {
