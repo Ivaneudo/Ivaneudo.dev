@@ -493,7 +493,20 @@ export const DevCms: React.FC = () => {
         }),
       });
 
-      const result = await response.json();
+      const rawText = await response.text();
+      let result: { error?: string } = {};
+
+      if (rawText) {
+        try {
+          result = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Resposta inválida do servidor (HTTP ${response.status}): ${rawText}`);
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(result.error || `Erro HTTP ${response.status} ao salvar certificado.`);
+      }
       if (!response.ok) throw new Error(result.error || 'Erro ao salvar certificado.');
 
       resetCertForm();
